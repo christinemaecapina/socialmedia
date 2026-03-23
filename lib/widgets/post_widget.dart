@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/post_data.dart';
+import '../screens/post_detail_screen.dart';
 
 class PostWidget extends StatefulWidget {
   final PostData data;
-  final VoidCallback? onDelete; // Receives the delete command
+  final VoidCallback? onDelete;
 
   const PostWidget({super.key, required this.data, this.onDelete});
 
@@ -33,93 +34,169 @@ class _PostWidgetState extends State<PostWidget> {
   }
 
   String _formatCount(int count) {
+    if (count == 0) return ''; // X hides 0 counts
     if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';
     return count.toString();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey.withAlpha(40), width: 0.5)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(radius: 22, backgroundImage: NetworkImage(widget.data.profileUrl)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(widget.data.username, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16), overflow: TextOverflow.ellipsis),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.verified, color: Colors.blueAccent, size: 16),
-                    const SizedBox(width: 4),
-                    Text("${widget.data.handle} · ${widget.data.time}", style: const TextStyle(color: Colors.grey, fontSize: 15)),
-                    const Spacer(),
-                    // NEW: Functional Delete Menu!
-                    PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_horiz, color: Colors.grey, size: 20),
-                      color: Colors.grey[900],
-                      onSelected: (value) {
-                        if (value == 'delete' && widget.onDelete != null) {
-                          widget.onDelete!();
-                        }
-                      },
-                      itemBuilder: (BuildContext context) => [
-                        const PopupMenuItem<String>(
-                          value: 'delete',
-                          child: Text('Delete Post', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Text(widget.data.caption, style: const TextStyle(fontSize: 15, height: 1.4)),
-                const SizedBox(height: 12),
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => PostDetailScreen(post: widget.data)),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 8),
+        decoration: const BoxDecoration(
+          // The exact subtle grey bottom border
+          border: Border(bottom: BorderSide(color: Color(0xFF2F3336), width: 0.5)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Avatar
+            CircleAvatar(radius: 20, backgroundImage: NetworkImage(widget.data.profileUrl)),
+            const SizedBox(width: 10),
 
-                if (widget.data.imageUrl.isNotEmpty) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 350),
-                      child: Image.network(
-                        widget.data.imageUrl,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          height: 200, color: Colors.grey.withAlpha(50),
-                          child: const Center(child: Icon(Icons.broken_image, color: Colors.grey, size: 40)),
+            // Post Content Area
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // User Info Row
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                            widget.data.username,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                                color: Color(0xFFE7E9EA) // X exact white text
+                            ),
+                            overflow: TextOverflow.ellipsis
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.verified, color: Color(0xFF1D9BF0), size: 16),
+                      const SizedBox(width: 4),
+                      Text(
+                          "${widget.data.handle} · ${widget.data.time}",
+                          style: const TextStyle(color: Color(0xFF71767B), fontSize: 15) // X exact grey text
+                      ),
+                      const Spacer(),
+                      // 3 Dots Menu
+                      SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: PopupMenuButton<String>(
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.more_horiz, color: Color(0xFF71767B), size: 18),
+                          color: Colors.black,
+                          shape: RoundedRectangleBorder(
+                              side: const BorderSide(color: Color(0xFF2F3336)),
+                              borderRadius: BorderRadius.circular(12)
+                          ),
+                          onSelected: (value) {
+                            if (value == 'delete' && widget.onDelete != null) widget.onDelete!();
+                          },
+                          itemBuilder: (BuildContext context) => [
+                            const PopupMenuItem<String>(
+                              value: 'delete',
+                              child: Text('Delete', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Post Caption
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 12),
+                    child: Text(
+                        widget.data.caption,
+                        style: const TextStyle(fontSize: 15, height: 1.3, color: Color(0xFFE7E9EA))
+                    ),
+                  ),
+
+                  // Optional Image
+                  if (widget.data.imageUrl.isNotEmpty) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                            border: Border.all(color: const Color(0xFF2F3336), width: 0.5),
+                            borderRadius: BorderRadius.circular(16)
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 400),
+                          child: Image.network(
+                            widget.data.imageUrl,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _InteractionButton(icon: Icons.chat_bubble_outline, count: _formatCount(widget.data.replies), onTap: () {}),
-                    _InteractionButton(icon: Icons.repeat, count: _formatCount(widget.data.retweets), color: widget.data.isRetweeted ? Colors.green : Colors.grey, onTap: _toggleRetweet),
-                    _InteractionButton(icon: widget.data.isLiked ? Icons.favorite : Icons.favorite_border, count: _formatCount(widget.data.likes), color: widget.data.isLiked ? Colors.pink : Colors.grey, onTap: _toggleLike),
-                    _InteractionButton(icon: Icons.bar_chart, count: "8K", onTap: () {}),
-                    GestureDetector(
-                      onTap: _toggleBookmark,
-                      child: Icon(widget.data.isBookmarked ? Icons.bookmark : Icons.bookmark_border, size: 18, color: widget.data.isBookmarked ? Colors.blueAccent : Colors.grey),
-                    ),
+                    const SizedBox(height: 12),
                   ],
-                ),
-              ],
+
+                  // X Interaction Bar
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _InteractionButton(
+                          icon: Icons.chat_bubble_outline,
+                          count: _formatCount(widget.data.replies),
+                          hoverColor: const Color(0xFF1D9BF0),
+                          onTap: () {}
+                      ),
+                      _InteractionButton(
+                          icon: Icons.repeat,
+                          count: _formatCount(widget.data.retweets),
+                          color: widget.data.isRetweeted ? const Color(0xFF00BA7C) : const Color(0xFF71767B), // X Green
+                          hoverColor: const Color(0xFF00BA7C),
+                          onTap: _toggleRetweet
+                      ),
+                      _InteractionButton(
+                          icon: widget.data.isLiked ? Icons.favorite : Icons.favorite_border,
+                          count: _formatCount(widget.data.likes),
+                          color: widget.data.isLiked ? const Color(0xFFA0153E) : const Color(0xFF71767B), // X Pink/Red
+                          hoverColor: const Color(0xFFA0153E),
+                          onTap: _toggleLike
+                      ),
+                      _InteractionButton(
+                          icon: Icons.bar_chart, // X View Count Icon
+                          count: "8K",
+                          hoverColor: const Color(0xFF1D9BF0),
+                          onTap: () {}
+                      ),
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: _toggleBookmark,
+                            child: Icon(
+                                widget.data.isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                                size: 18,
+                                color: widget.data.isBookmarked ? const Color(0xFF1D9BF0) : const Color(0xFF71767B)
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          const Icon(Icons.share_outlined, size: 18, color: Color(0xFF71767B)),
+                        ],
+                      )
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -129,9 +206,16 @@ class _InteractionButton extends StatelessWidget {
   final IconData icon;
   final String count;
   final Color color;
+  final Color hoverColor;
   final VoidCallback onTap;
 
-  const _InteractionButton({required this.icon, required this.count, required this.onTap, this.color = Colors.grey});
+  const _InteractionButton({
+    required this.icon,
+    required this.count,
+    required this.onTap,
+    this.color = const Color(0xFF71767B),
+    required this.hoverColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -139,10 +223,14 @@ class _InteractionButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(icon, size: 18, color: color),
-          const SizedBox(width: 4),
-          Text(count, style: TextStyle(color: color, fontSize: 13)),
+          if (count.isNotEmpty) ...[
+            const SizedBox(width: 4),
+            Text(count, style: TextStyle(color: color, fontSize: 13)),
+          ]
         ],
       ),
     );

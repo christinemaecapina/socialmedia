@@ -52,57 +52,58 @@ class _SearchScreenState extends State<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // 1. TOP SEARCH BAR
+            // 1. TOP SEARCH BAR (X Styled)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
               child: Row(
                 children: [
-                  const CircleAvatar(
+                  // I ACTUALLY REMOVED THE CONST THIS TIME! 🎉
+                  CircleAvatar(
                     radius: 16,
                     backgroundImage: NetworkImage('https://image2url.com/r2/default/images/1771921523958-72225b6b-72f3-4973-af31-b174751c6031.jpg'),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Container(
                       height: 38,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF202327),
+                        color: const Color(0xFF202327), // X exact search box color
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: TextField(
                         controller: _searchController,
                         onChanged: _onSearchChanged,
-                        style: const TextStyle(color: Colors.white),
+                        style: const TextStyle(color: Color(0xFFE7E9EA)),
                         decoration: InputDecoration(
                           hintText: "Search X",
                           hintStyle: const TextStyle(color: Color(0xFF71767B), fontSize: 15),
                           prefixIcon: const Icon(Icons.search, color: Color(0xFF71767B), size: 20),
-                          suffixIcon: _isSearching 
-                            ? IconButton(
-                                icon: const Icon(Icons.clear, color: Colors.white, size: 16),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  _onSearchChanged('');
-                                },
-                              )
-                            : null,
+                          suffixIcon: _isSearching
+                              ? IconButton(
+                            icon: const Icon(Icons.cancel, color: Color(0xFF71767B), size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                            },
+                          )
+                              : null,
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(vertical: 9),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Icon(Icons.settings_outlined, color: Colors.white),
+                  const SizedBox(width: 16),
+                  const Icon(Icons.settings_outlined, color: Color(0xFFE7E9EA)),
                 ],
               ),
             ),
 
             // 2. CONTENT AREA
             Expanded(
-              child: _isSearching 
-                ? _buildSearchResults() 
-                : _buildTrendingView(),
+              child: _isSearching
+                  ? _buildSearchResults()
+                  : _buildTrendingView(),
             ),
           ],
         ),
@@ -113,7 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildSearchResults() {
     if (_searchResults.isEmpty) {
       return const Center(
-        child: Text("No results found", style: TextStyle(color: Colors.grey, fontSize: 16)),
+        child: Text("No results found", style: TextStyle(color: Color(0xFF71767B), fontSize: 16)),
       );
     }
     return ListView.builder(
@@ -124,12 +125,14 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildTrendingView() {
     return ListView(
+      padding: EdgeInsets.zero,
       children: [
-        // Featured News Header (Optional like in real app)
+        // Featured News Header
         Container(
           width: double.infinity,
           height: 200,
-          decoration: const BoxDecoration(
+          // I ACTUALLY REMOVED THE CONST THIS TIME! 🎉
+          decoration: BoxDecoration(
             image: DecorationImage(
               image: NetworkImage('https://picsum.photos/seed/tech/800/400'),
               fit: BoxFit.cover,
@@ -140,7 +143,7 @@ class _SearchScreenState extends State<SearchScreen> {
               gradient: LinearGradient(
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
-                colors: [Colors.black.withOpacity(0.8), Colors.transparent],
+                colors: [Colors.black.withOpacity(0.9), Colors.transparent],
               ),
             ),
             padding: const EdgeInsets.all(16),
@@ -149,8 +152,9 @@ class _SearchScreenState extends State<SearchScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Technology · LIVE", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                Text("Exploring the Future of Flutter", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                Text("Technology · LIVE", style: TextStyle(color: Color(0xFFE7E9EA), fontWeight: FontWeight.bold)),
+                SizedBox(height: 4),
+                Text("Exploring the Future of Flutter", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -158,14 +162,14 @@ class _SearchScreenState extends State<SearchScreen> {
 
         const Padding(
           padding: EdgeInsets.all(16.0),
-          child: Text("Trends for you", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+          child: Text("Trends for you", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
         ),
 
-        ..._trends.map((trend) => _buildTrendItem(trend)).toList(),
+        ..._trends.map((trend) => _buildTrendItem(trend)),
 
         const Padding(
           padding: EdgeInsets.all(16.0),
-          child: Text("Show more", style: TextStyle(color: Colors.blueAccent)),
+          child: Text("Show more", style: TextStyle(color: Color(0xFF1D9BF0), fontSize: 15)), // X Blue
         ),
       ],
     );
@@ -186,9 +190,9 @@ class _SearchScreenState extends State<SearchScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(trend['category']!, style: const TextStyle(color: Color(0xFF71767B), fontSize: 13)),
-                const SizedBox(height: 2),
-                Text(trend['title']!, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
+                Text(trend['title']!, style: const TextStyle(color: Color(0xFFE7E9EA), fontSize: 16, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
                 Text(trend['posts']!, style: const TextStyle(color: Color(0xFF71767B), fontSize: 13)),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/post_data.dart';
 import '../widgets/post_widget.dart';
 import 'compose_screen.dart';
+import 'bookmarks_screen.dart';
 import 'profile_screen.dart';
 
 class XHomePage extends StatefulWidget {
@@ -14,7 +15,6 @@ class XHomePage extends StatefulWidget {
 class _XHomePageState extends State<XHomePage> {
   List<PostData> feed = List.from(dummyPosts);
 
-  // Function to handle creating a new post from the ComposeScreen
   Future<void> _createNewPost() async {
     final Map<String, dynamic>? newPostData = await Navigator.push(
       context,
@@ -24,10 +24,10 @@ class _XHomePageState extends State<XHomePage> {
     if (newPostData != null) {
       setState(() {
         feed.insert(0, PostData(
-          username: "xhrstnmae",
-          handle: "@tinytin",
+          username: "tinytin",
+          handle: "@tin",
           time: "Just now",
-          caption: newPostData['postContent'] ?? '',
+          caption: newPostData['postText'] ?? '',
           imageUrl: newPostData['postImage'] ?? '',
           profileUrl: 'https://image2url.com/r2/default/images/1771919943834-0ba1ef41-f512-45e6-85ed-6e6cf2e34de0.jpg',
         ));
@@ -35,28 +35,102 @@ class _XHomePageState extends State<XHomePage> {
     }
   }
 
-  // Function to show the Premium Upgrade dialog
-  void _showUpgradeDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[900],
-        title: const Text("X Premium", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: const Text(
-          "Subscribe to unlock premium features, longer posts, and the blue checkmark.",
-          style: TextStyle(color: Colors.white70),
+  // Slide-out Drawer Menu (X Style Sidebar)
+  Widget _buildDrawer(BuildContext context) {
+    return Drawer(
+      backgroundColor: Colors.black,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen()));
+                },
+                child: const CircleAvatar(
+                  radius: 28,
+                  backgroundImage: NetworkImage('https://image2url.com/r2/default/images/1771919943834-0ba1ef41-f512-45e6-85ed-6e6cf2e34de0.jpg'),
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              child: Text("tinytin", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              child: Text("@tin", style: TextStyle(color: Color(0xFF71767B), fontSize: 15)),
+            ),
+            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                children: [
+                  Text("245", style: TextStyle(color: Color(0xFFE7E9EA), fontWeight: FontWeight.bold, fontSize: 15)),
+                  SizedBox(width: 4),
+                  Text("Following", style: TextStyle(color: Color(0xFF71767B), fontSize: 15)),
+                  SizedBox(width: 16),
+                  Text("1,204", style: TextStyle(color: Color(0xFFE7E9EA), fontWeight: FontWeight.bold, fontSize: 15)),
+                  SizedBox(width: 4),
+                  Text("Followers", style: TextStyle(color: Color(0xFF71767B), fontSize: 15)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.person_outline, color: Color(0xFFE7E9EA), size: 28),
+                    title: const Text("Profile", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen()));
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.workspace_premium_outlined, color: Color(0xFFE7E9EA), size: 28),
+                    title: const Text("Premium", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
+                    onTap: () {},
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.bookmark_border, color: Color(0xFFE7E9EA), size: 28),
+                    title: const Text("Bookmarks", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => const BookmarksScreen()));
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.list_alt, color: Color(0xFFE7E9EA), size: 28),
+                    title: const Text("Lists", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
+                    onTap: () {},
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.mic_none, color: Color(0xFFE7E9EA), size: 28),
+                    title: const Text("Spaces", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
+                    onTap: () {},
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.money, color: Color(0xFFE7E9EA), size: 28),
+                    title: const Text("Monetization", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 20, fontWeight: FontWeight.bold)),
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+            const Divider(color: Color(0xFF2F3336), thickness: 0.5),
+            ListTile(
+              title: const Text("Settings and Support", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 16)),
+              trailing: const Icon(Icons.keyboard_arrow_down, color: Color(0xFFE7E9EA)),
+              onTap: () {},
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Maybe later", style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent),
-            child: const Text("Subscribe", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
       ),
     );
   }
@@ -66,81 +140,62 @@ class _XHomePageState extends State<XHomePage> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        drawer: _buildDrawer(context),
         body: SafeArea(
           child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverAppBar(
                 floating: true,
                 pinned: true,
-                backgroundColor: Colors.black.withAlpha(240),
-                leading: GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const ProfileScreen()),
-                    );
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.all(10.0),
-                    child: CircleAvatar(
-                      backgroundImage: NetworkImage('https://image2url.com/r2/default/images/1771919943834-0ba1ef41-f512-45e6-85ed-6e6cf2e34de0.jpg'),
+                backgroundColor: Colors.black.withOpacity(0.9), // Slightly translucent for the X scroll effect
+                elevation: 0,
+                leading: Builder(
+                  builder: (context) => GestureDetector(
+                    onTap: () => Scaffold.of(context).openDrawer(),
+                    child: const Padding(
+                      padding: EdgeInsets.all(10.0),
+                      child: CircleAvatar(
+                        backgroundImage: NetworkImage('https://image2url.com/r2/default/images/1771919943834-0ba1ef41-f512-45e6-85ed-6e6cf2e34de0.jpg'),
+                      ),
                     ),
                   ),
                 ),
-                title: const Icon(Icons.close, size: 30, color: Colors.white),
+                title: const Text("𝕏", style: TextStyle(color: Color(0xFFE7E9EA), fontSize: 32, fontWeight: FontWeight.bold)),
                 centerTitle: true,
                 actions: [
-                  // Functional Upgrade Button
                   TextButton(
-                    onPressed: _showUpgradeDialog,
+                    onPressed: () {},
                     child: const Text(
                       "Upgrade",
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: Color(0xFFE7E9EA), fontWeight: FontWeight.bold),
                     ),
                   ),
-                  // Functional 3 Dots Menu
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert, color: Colors.white),
-                    color: Colors.grey[900],
-                    onSelected: (value) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Selected: $value")),
-                      );
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        value: "Settings",
-                        child: Text("Settings and privacy", style: TextStyle(color: Colors.white)),
-                      ),
-                      const PopupMenuItem(
-                        value: "Analytics",
-                        child: Text("Analytics", style: TextStyle(color: Colors.white)),
-                      ),
-                      const PopupMenuItem(
-                        value: "Topics",
-                        child: Text("Topics", style: TextStyle(color: Colors.white)),
-                      ),
-                    ],
-                  ),
                 ],
-                bottom: const TabBar(
-                  indicatorColor: Colors.blueAccent,
-                  indicatorSize: TabBarIndicatorSize.label,
-                  indicatorWeight: 4,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.grey,
-                  labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal, fontSize: 16),
-                  tabs: [
-                    Tab(text: "For you"),
-                    Tab(text: "Following"),
-                  ],
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(50),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      border: Border(bottom: BorderSide(color: Color(0xFF2F3336), width: 0.5)),
+                    ),
+                    child: const TabBar(
+                      indicatorColor: Color(0xFF1D9BF0), // X Official Blue
+                      indicatorSize: TabBarIndicatorSize.label,
+                      indicatorWeight: 4,
+                      labelColor: Color(0xFFE7E9EA),
+                      unselectedLabelColor: Color(0xFF71767B),
+                      labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal, fontSize: 16),
+                      tabs: [
+                        Tab(text: "For you"),
+                        Tab(text: "Following"),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
             body: TabBarView(
               children: [
-                // For You Feed
                 ListView.builder(
                   padding: EdgeInsets.zero,
                   itemCount: feed.length,
@@ -153,13 +208,10 @@ class _XHomePageState extends State<XHomePage> {
                     },
                   ),
                 ),
-                // Following Feed - Now showing actual posts!
                 ListView.builder(
                   padding: EdgeInsets.zero,
-                  itemCount: 1, // Showing 1 post for Following as requested
-                  itemBuilder: (context, index) => PostWidget(
-                    data: dummyPosts[1], // Showing a post from dummy data
-                  ),
+                  itemCount: 1,
+                  itemBuilder: (context, index) => PostWidget(data: dummyPosts[1]),
                 ),
               ],
             ),
@@ -167,7 +219,7 @@ class _XHomePageState extends State<XHomePage> {
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: _createNewPost,
-          backgroundColor: Colors.blueAccent,
+          backgroundColor: const Color(0xFF1D9BF0), // X Official Blue
           shape: const CircleBorder(),
           child: const Icon(Icons.add, color: Colors.white, size: 28),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'chat_screen.dart'; // Added import for navigation
 
 class MessageScreen extends StatefulWidget {
   const MessageScreen({super.key});
@@ -78,7 +79,17 @@ class _MessageScreenState extends State<MessageScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             onTap: () {
-              // You can add navigation to a specific chat screen here
+              // NEW: Navigation to Chat Screen
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ChatScreen(
+                    name: message['name']!,
+                    handle: message['handle']!,
+                    profileUrl: message['profileUrl']!,
+                  ),
+                ),
+              );
             },
           );
         },

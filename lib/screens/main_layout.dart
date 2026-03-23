@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
-import 'message_screen.dart'; // Import the new message screen
+import 'message_screen.dart';
+import 'notifications_screen.dart';
+import 'communities_screen.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -13,13 +15,12 @@ class MainLayout extends StatefulWidget {
 class _MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
 
-  // The screens for the bottom nav. IndexedStack preserves the state of each tab.
   final List<Widget> _screens = [
     const XHomePage(),
     const SearchScreen(),
-    const Center(child: Text("Communities Screen", style: TextStyle(color: Colors.white, fontSize: 24))),
-    const Center(child: Text("Notifications Screen", style: TextStyle(color: Colors.white, fontSize: 24))),
-    const MessageScreen(), // Replaced placeholder with the functional MessageScreen
+    const CommunitiesScreen(),
+    const NotificationsScreen(),
+    const MessageScreen(),
   ];
 
   @override
@@ -29,23 +30,53 @@ class _MainLayoutState extends State<MainLayout> {
         index: _currentIndex,
         children: _screens,
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.black,
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.grey,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        iconSize: 28,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
-          BottomNavigationBarItem(icon: Icon(Icons.people_outline), label: "Communities"),
-          BottomNavigationBarItem(icon: Icon(Icons.notifications_none), label: "Notifications"),
-          BottomNavigationBarItem(icon: Icon(Icons.mail_outline), label: "Messages"),
-        ],
+      // Wrapped in a container to give it that exact top border X has
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Color(0xFF2F3336), width: 0.5),
+          ),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.black,
+          selectedItemColor: Colors.white,
+          unselectedItemColor: const Color(0xFF71767B),
+          showSelectedLabels: false,
+          showUnselectedLabels: false,
+          iconSize: 26, // Slightly smaller, more refined size
+          elevation: 0,
+          // Switching between Outlined (inactive) and Filled (active) icons
+          items: const [
+            BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined),
+                activeIcon: Icon(Icons.home_filled),
+                label: "Home"
+            ),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.search),
+                activeIcon: Icon(Icons.search), // FIXED: Removed strokeWidth
+                label: "Search"
+            ),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.people_outline),
+                activeIcon: Icon(Icons.people),
+                label: "Communities"
+            ),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.notifications_none),
+                activeIcon: Icon(Icons.notifications),
+                label: "Notifications"
+            ),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.mail_outline),
+                activeIcon: Icon(Icons.mail),
+                label: "Messages"
+            ),
+          ],
+        ),
       ),
     );
   }
